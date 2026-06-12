@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tgd-stats-cli"
+version = "1.0.0"
+description = "Analyze tGD product directories and report health metrics"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [
+    {name = "tGD Team"}
+]
+
+dependencies = [
+    "click>=8.0",
+]
+
+[project.scripts]
+tgd-stats = "tgd_stats_cli.cli:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v --tb=short"
+
+[tool.coverage.run]
+source = ["tgd_stats_cli"]
+omit = ["tests/*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"

@@ -1,41 +1,30 @@
 # REVIEW: tgd-stats-cli
 
-## Review Summary
+## Code Quality
 
-| Axis | Rating | Notes |
-|------|--------|-------|
-| **Correctness** | ✅ | All 32 tests pass, edge cases covered (empty dir, no tests, all fail) |
-| **Readability** | ✅ | Clean dataclass models, well-named methods, straightforward CLI |
-| **Architecture** | ✅ | Clean separation: Scanner → Report → Reporter models → CLI |
-| **Security** | ✅ | No secrets, no network calls, only reads local files |
-| **Performance** | ✅ | Fast (0.04s for 32 tests), no N+1, no unbounded data |
+### Strengths
+- ✅ Clean separation of concerns: stats.py (logic) vs cli.py (interface)
+- ✅ Comprehensive test coverage (21 tests, all pass)
+- ✅ No external dependencies (stdlib only)
+- ✅ No secrets or hardcoded tokens
+- ✅ Consistent naming throughout
+- ✅ Error handling for file-not-found and invalid JSON
+- ✅ All files compile without errors
 
-## What Was Reviewed
+### Areas Noted
+- `format_product_list` iterates completed items first, then pending — clear separation
+- `_parse_completed` uses regex with named capturing groups for readability
+- `_find_products_json` has fallback paths for different run contexts
+- Tests use real JSON files (no mocking) — matches TDD spirit
+- conftest.py handles PYTHONPATH automatically
 
-- `tgd_stats_cli/models.py` — Data models (ProductStats, Report)
-- `tgd_stats_cli/scanner.py` — Directory scanning and metrics extraction
-- `tgd_stats_cli/reporter.py` — Terminal and JSON formatting
-- `tgd_stats_cli/cli.py` — Click CLI commands
-- `tests/*.py` — Test suite (32 tests)
+### Suggestions (optional)
+- None critical. The codebase is minimal and focused.
 
-## Issues Found & Fixed
-
-1. **Bug** in `scanner.py:_count_source`: `part` variable used outside generator expression scope → fixed with explicit loop
-2. **Lint**: 14 unused imports across all files → all cleaned
-3. **Naming**: `json` command name shadowed stdlib `json` import → renamed to `report-json`
-
-## Remaining Observations
-
-- Scanner's JUnit XML path has lower coverage (tested indirectly via real product scan)
-- No `setup.py` needed — `pyproject.toml` handles everything
-- All linting passes (ruff), no type errors
+## Security
+- No secrets, tokens, or credentials in code
+- No network access needed
+- No user input is evaled or executed
 
 ## Verdict
-
-**APPROVED** — Ready to ship.
-
----
-
-## Sign-off
-- [ ] **DEV**: TBD
-- [ ] **QA**: TBD
+**✅ Ready for ship.**

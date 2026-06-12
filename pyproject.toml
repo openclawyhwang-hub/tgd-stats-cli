@@ -1,33 +1,12 @@
 [build-system]
-requires = ["setuptools>=64", "wheel"]
+requires = ["setuptools>=68.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "tgd-stats-cli"
 version = "1.0.0"
-description = "Analyze tGD product directories and report health metrics"
-readme = "README.md"
-requires-python = ">=3.10"
-license = {text = "MIT"}
-authors = [
-    {name = "tGD Team"}
-]
-
-dependencies = [
-    "click>=8.0",
-]
+description = "CLI tool for tGD Factory product statistics"
+requires-python = ">=3.9"
 
 [project.scripts]
-tgd-stats = "tgd_stats_cli.cli:main"
-
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-addopts = "-v --tb=short"
-
-[tool.coverage.run]
-source = ["tgd_stats_cli"]
-omit = ["tests/*"]
-
-[tool.ruff]
-line-length = 100
-target-version = "py310"
+tgd-stats = "tgd_stats.cli:main"

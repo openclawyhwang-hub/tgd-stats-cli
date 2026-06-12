@@ -1,159 +1,159 @@
-# tgd-stats-cli
+# tgd-stats-cli 📊
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-**tgd-stats-cli** — Analyze tGD product directories and report health metrics.
-
-Scan all your tGD products in one command: test pass rates, code size, documentation compliance, and an overall health score from 0–100.
-
----
+**tGD Factory product statistics CLI** — A command-line tool that reads tGD Factory product data and reports key metrics: completed products, time tracking, and project status.
 
 ## Quick Start
 
 ```bash
-pip install tgd-stats-cli
-
-# Scan a directory of tGD products
-tgd-stats scan /path/to/tgd-products/
-
-# Get an aggregate summary
-tgd-stats summary /path/to/tgd-products/
-
-# Output as JSON (for CI / programmatic use)
-tgd-stats report-json /path/to/tgd-products/
-```
-
-## Installation
-
-```bash
-pip install tgd-stats-cli
-```
-
-Or from source:
-
-```bash
+# Clone and run
 git clone https://github.com/openclawyhwang-hub/tgd-stats-cli.git
 cd tgd-stats-cli
+python3 -m tgd_stats.cli status
+```
+
+Or install it:
+
+```bash
+# Install with pip (editable mode for development)
 pip install -e .
+tgd-stats status
 ```
 
 ## Usage
 
-### `tgd-stats scan <directory> [options]`
-
-Scan a directory of tGD products and print a colorized health report.
-
-```
-$ tgd-stats scan ~/dev/tgd-products/
-
-🔍 tGD Stats Report
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  ✅ tgd-quickstart
-     Health:   100/100
-     Tests:    7 passed, 0 failed, 0 skipped
-     Code:     1082007 lines in 2447 files
-     Docs:     PRD ✅ | SPEC ✅ | TASKS ✅ | TEST-REPORT ✅ | REVIEW ✅
-
-  ✅ tgd-skill-scaffold
-     Health:   100/100
-     Tests:    16 passed, 0 failed, 0 skipped
-     Code:     4859 lines in 94 files
-     Docs:     PRD ✅ | SPEC ✅ | TASKS ✅ | TEST-REPORT ✅ | REVIEW ✅
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-📊 Summary
-  Products:    4
-  Total tests: 120 (120 passed, 0 failed)
-  Avg health:  92.5/100
-```
-
-**Options:**
-| Flag | Description |
-|------|-------------|
-| `--threshold, -t <0-100>` | Fail (exit non-zero) if any product's health score is below this |
-| `--min-pass-rate, -p <0.0-1.0>` | Fail if any product's test pass rate is below this |
-| `--verbose, -v` | Show additional detail per product |
-
-### `tgd-stats summary <directory>`
-
-Print a concise aggregate summary.
-
-```
-$ tgd-stats summary ~/dev/tgd-products/
-📊 tGD Stats — Summary
-━ 40
-  Products:      4
-  Total tests:   120
-  Passed:        120
-  Failed:        0
-  Avg health:    92.5/100
-```
-
-### `tgd-stats report-json <directory>`
-
-Output the full report as JSON (suitable for CI pipelines).
+### List all products (completed + pending)
 
 ```bash
-$ tgd-stats report-json ~/dev/tgd-products/ > report.json
-$ cat report.json | jq '.summary'
+tgd-stats list
+```
+
+Output:
+```
+  ✓ tgd-quickstart (00:13)
+  ✓ tgd-check (01:09)
+  ✓ tgd-skill-scaffold (02:09)
+    tgd-docs-theme
+    tgd-installer
+    tgd-upgrade
+    ...
+```
+
+### Show overall statistics
+
+```bash
+tgd-stats status
+```
+
+Output:
+```
+Total products:  20
+Completed:       3
+Pending:         17
+Completion rate: 15.0%
+```
+
+### Show build timeline
+
+```bash
+tgd-stats timeline
+```
+
+Output:
+```
+  1. tgd-quickstart (00:13) on Jun 13
+  2. tgd-check (01:09) on Jun 13
+  3. tgd-skill-scaffold (02:09) on Jun 13
+```
+
+### Output raw JSON
+
+```bash
+tgd-stats json
+```
+
+Output:
+```json
 {
-  "total_products": 4,
-  "total_tests": 120,
-  "total_pass": 120,
-  "total_fail": 0,
-  "avg_health": 92.5
+  "total": 20,
+  "completed": 3,
+  "pending": 17,
+  "completion_rate": 15.0,
+  "builds": [
+    {
+      "name": "tgd-quickstart",
+      "time": "00:13",
+      "date": "Jun 13"
+    }
+  ]
 }
 ```
 
-## CI Integration
+Use with `jq` for further processing:
 
-Use `--threshold` in CI pipelines to enforce minimum quality:
-
-```yaml
-# GitHub Actions example
-- name: Check tGD product health
-  run: tgd-stats scan ./products --threshold 70
+```bash
+tgd-stats json | jq '.completion_rate'
 ```
 
-This exits with code 1 if any product scores below 70.
+### Help
 
-## Health Score
+```bash
+tgd-stats --help
+```
 
-The health score (0–100) is calculated from three factors:
+## Commands
 
-| Factor | Weight | Description |
-|--------|--------|-------------|
-| Test pass rate | 30% | Ratio of passed to total tests |
-| Documentation | 30% | Presence of PRD.md, SPEC.md, TASKS.md, TEST-REPORT.md, REVIEW.md |
-| Code health | 40% | Has `src/` directory, has `tests/` directory, reasonable code volume |
+| Command      | Description                          |
+|-------------|--------------------------------------|
+| `list`      | List all products with status        |
+| `status`    | Show overall factory statistics      |
+| `timeline`  | Show build timeline                  |
+| `json`      | Output all stats as JSON             |
+| *(default)* | Alias for `status`                  |
 
 ## How It Works
 
-1. **Detection**: Walks the given directory; identifies products by the presence of `PRD.md`
-2. **Test results**: Reads pytest cache (`.pytest_cache/v/cache/nodeids` + `lastfailed`), with JUnit XML fallback
-3. **Line count**: Recursively counts non-binary files, excluding hidden directories and cache
-4. **Compliance**: Checks for tGD artifact files
-5. **Report**: Formats results as colorized terminal output or JSON
+tgd-stats-cli reads the `products.json` file produced by the tGD Product Factory and computes statistics. It works with the standard file format:
+
+```json
+{
+  "product_ideas": ["product-a", "product-b"],
+  "completed": ["product-a (00:15, Jun 13)"]
+}
+```
+
+Completed entries follow the format: `product-name (MM:SS, MMM DD)`
 
 ## Requirements
 
-- Python 3.10+
+- Python 3.9+
+- No external dependencies (stdlib only)
+
+## Development
+
+```bash
+# Clone and install in editable mode
+git clone https://github.com/openclawyhwang-hub/tgd-stats-cli.git
+cd tgd-stats-cli
+pip install -e .
+
+# Run tests
+python3 -m pytest tests/ -v
+
+# Run without installing
+PYTHONPATH=src python3 -m tgd_stats.cli status
+```
+
+## Data Source
+
+By default, tgd-stats-cli looks for `products.json` in:
+1. The parent directory of the project (tgd-products root)
+2. The current working directory
+
+You can also set custom paths by modifying the source.
 
 ## License
 
 MIT
-
-## Contributing
-
-1. Fork the repo
-2. Create a feature branch
-3. Write tests (TDD: RED → GREEN → REFACTOR)
-4. Submit a PR
-
-## Related Products
-
-- [tgd-quickstart](https://github.com/openclawyhwang-hub/tgd-quickstart) — One-command tGD project scaffolding
-- [tgd-check](https://github.com/openclawyhwang-hub/tgd-check) — Validate tGD product structure
-- [tgd-skill-scaffold](https://github.com/openclawyhwang-hub/tgd-skill-scaffold) — Scaffold new tGD skills
